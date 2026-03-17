@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>發票存摺 加碼拉霸機</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+  :root {
+    --sky:#6ECFED;--sky-light:#A8E4F5;--sky-dark:#4BB8E0;
+    --mint:#4ECDC4;--pink:#FF6B9D;--pink-light:#FFB3D1;
+    --yellow:#FFE566;--yellow-dark:#FFD700;
+    --navy:#2C4A7C;--text-dark:#1A2E4A;
+    --slot-bg:#F0F8FF;--slot-border:#C8E8F5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Noto Sans TC',sans-serif;background:#E3FCFC;min-height:100vh;overflow-x:hidden;}
+  .bg-stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+  .star{position:absolute;font-size:20px;animation:floatStar 4s ease-in-out infinite;opacity:0.6;}
+  @keyframes floatStar{0%,100%{transform:translateY(0) rotate(0deg);opacity:.5}50%{transform:translateY(-15px) rotate(20deg);opacity:1}}
+  .page-wrap{position:relative;z-index:1;max-width:430px;margin:0 auto;padding:0 0 48px;}
+
+  /* LOGO */
+  .site-logo-wrap{display:flex;justify-content:center;margin-bottom:18px;}
+  .site-logo{height:52px;width:auto;object-fit:contain;}
+
+  /* HERO */
+  .hero{text-align:center;padding:36px 20px 16px;}
+  .app-icon-row{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:14px;}
+  .app-icon{width:52px;height:52px;border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,.15);}
+  .app-name{font-size:20px;font-weight:900;color:var(--navy);}
+  .badge-wrap{display:inline-block;background:linear-gradient(135deg,#2C7BE5,#4ECDC4);border-radius:50px;padding:7px 26px;margin-bottom:0;box-shadow:0 4px 15px rgba(44,123,229,.4);animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  .badge-text{color:#fff;font-size:16px;font-weight:900;letter-spacing:1px;}
+  .hero-title{font-size:30px;font-weight:900;line-height:1.2;margin-top:14px;margin-bottom:14px;white-space:nowrap;background:linear-gradient(135deg,#FF6B35 0%,#FF4081 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(1px 2px 0 rgba(180,40,40,.15));animation:titleBounce .6s ease-out both;}
+  @keyframes titleBounce{0%{transform:scale(.7) translateY(20px);opacity:0}80%{transform:scale(1.05)}100%{transform:scale(1) translateY(0);opacity:1}}
+  .hero-subtitle{margin-top:8px;font-size:15px;color:var(--navy);font-weight:700;}
+  .date-badge{display:inline-block;margin-top:0;background:#fff;border:2px solid var(--sky-dark);border-radius:20px;padding:5px 18px;font-size:13px;font-weight:700;color:var(--navy);}
+
+  /* SLOT */
+  .slot-section{padding:0 20px;margin-top:10px;}
+  .slot-machine{background:#fff;border-radius:28px;padding:20px;box-shadow:0 8px 30px rgba(44,74,124,.15);border:3px solid var(--sky-light);position:relative;overflow:hidden;}
+  .slot-machine::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--mint),var(--sky));}
+  .bonus-label{text-align:center;font-size:13px;font-weight:700;color:var(--sky-dark);letter-spacing:4px;margin-bottom:12px;}
+  .slot-reels{display:flex;gap:10px;justify-content:center;}
+  .reel{flex:1;background:var(--slot-bg);border:2.5px solid var(--slot-border);border-radius:16px;height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .reel-inner{font-size:36px;}
+  .reel-inner.spinning{animation:spinLoop .1s linear infinite;}
+  @keyframes spinLoop{0%{transform:translateY(0)}25%{transform:translateY(-10px)}75%{transform:translateY(10px)}100%{transform:translateY(0)}}
+  .reel-inner.stopping{animation:reelStop .35s cubic-bezier(.22,1,.36,1) forwards;}
+  @keyframes reelStop{0%{transform:translateY(-24px)}60%{transform:translateY(5px)}100%{transform:translateY(0)}}
+  .slot-decos{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:0 4px;}
+  .slot-dots{display:flex;gap:6px;}
+  .dot{width:16px;height:16px;border-radius:50%;}
+  .dot-r{background:var(--pink);}
+  .dot-p{background:var(--pink-light);}
+  .slot-oval{width:50px;height:16px;border-radius:20px;background:var(--yellow-dark);}
+
+  /* Result banner */
+  .result-banner{display:none;margin-top:14px;border-radius:16px;padding:14px 18px;text-align:center;border:2px solid;animation:popIn .4s cubic-bezier(.22,1,.36,1) both;}
+  @keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .result-banner.win{background:#FFFBEB;border-color:var(--yellow-dark);}
+  .result-banner.lose{background:#F0F8FF;border-color:var(--sky-dark);}
+  .result-title{font-size:18px;font-weight:900;color:var(--navy);}
+  .result-desc{font-size:13px;color:#6B8CB0;margin-top:4px;line-height:1.5;}
+
+  /* SPIN BTN */
+  .spin-wrap{text-align:center;margin-top:18px;}
+  .spin-btn{display:inline-block;padding:16px 52px;background:linear-gradient(135deg,var(--pink),#FF4081);color:#fff;font-size:20px;font-weight:900;font-family:'Noto Sans TC',sans-serif;border:none;border-radius:50px;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,157,.45);letter-spacing:2px;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden;}
+  .spin-btn::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);animation:shimmer 2s ease-in-out infinite;}
+  @keyframes shimmer{0%{left:-100%}100%{left:200%}}
+  .spin-btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 28px rgba(255,107,157,.55);}
+  .spin-btn:active{transform:scale(.97);}
+  .spin-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+  .spin-hint{font-size:12px;color:#6B8CB0;margin-top:8px;}
+
+  /* FORM */
+  .form-section{padding:20px 20px 0;display:none;}
+  .form-card{background:#fff;border-radius:24px;padding:24px 20px;box-shadow:0 6px 24px rgba(44,74,124,.1);border:2px solid var(--sky-light);}
+  .form-title{font-size:16px;font-weight:900;color:var(--navy);margin-bottom:6px;text-align:center;}
+  .form-desc{font-size:12px;color:#6B8CB0;text-align:center;margin-bottom:16px;line-height:1.6;}
+  .phone-row{display:flex;gap:10px;}
+  .phone-input{flex:1;padding:14px 16px;font-size:16px;font-family:'Noto Sans TC',sans-serif;border:2.5px solid var(--sky-light);border-radius:14px;outline:none;color:var(--text-dark);background:var(--slot-bg);transition:border-color .2s,box-shadow .2s;}
+  .phone-input:focus{border-color:var(--sky-dark);box-shadow:0 0 0 3px rgba(78,189,220,.2);}
+  .phone-input::placeholder{color:#AABDD0;}
+  .submit-btn{padding:14px 20px;background:linear-gradient(135deg,var(--pink),#FF4081);color:#fff;font-size:15px;font-weight:900;font-family:'Noto Sans TC',sans-serif;border:none;border-radius:14px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 15px rgba(255,107,157,.4);transition:transform .15s;}
+  .submit-btn:hover{transform:translateY(-2px);}
+  .submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .error-msg{font-size:12px;color:#E53E3E;margin-top:8px;display:none;padding-left:4px;}
+  .success-msg{font-size:13px;color:#2ECC71;margin-top:10px;display:none;text-align:center;font-weight:700;}
+
+  /* PRIZES */
+  .prizes-section{padding:24px 20px 0;}
+  .section-title{font-size:20px;font-weight:900;color:var(--navy);text-align:center;margin-bottom:14px;}
+  .section-title::before,.section-title::after{content:'⭐';font-size:14px;margin:0 6px;}
+  .prize-card{background:#fff;border-radius:20px;padding:18px 20px;margin-bottom:12px;border:2px solid var(--sky-light);display:flex;align-items:center;gap:16px;box-shadow:0 4px 16px rgba(44,74,124,.08);transition:transform .2s;}
+  .prize-card:hover{transform:translateY(-3px);}
+  .prize-icon-wrap{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+  .prize-card:nth-child(2) .prize-icon-wrap{background:linear-gradient(135deg,#FFF0A0,#FFD700);}
+  .prize-card:nth-child(3) .prize-icon-wrap{background:linear-gradient(135deg,#C8F0FF,#87CEEB);}
+  .prize-info{flex:1;}
+  .prize-name{font-size:15px;font-weight:900;color:var(--navy);margin-bottom:3px;}
+  .prize-desc{font-size:13px;color:#6B8CB0;line-height:1.5;}
+  .prize-count{font-size:12px;font-weight:700;color:var(--pink);background:#FFF0F6;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+
+  /* STEPS */
+  .steps-section{padding:24px 20px 0;}
+  .steps-list{display:flex;flex-direction:column;}
+  .step-item{display:flex;gap:14px;align-items:flex-start;position:relative;}
+  .step-item:not(:last-child)::after{content:'';position:absolute;left:19px;top:44px;width:2px;height:calc(100% - 30px);background:linear-gradient(to bottom,var(--sky-dark),var(--mint));}
+  .step-num{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--sky-dark),var(--mint));color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(78,189,220,.4);z-index:1;}
+  .step-content{background:#fff;border-radius:16px;padding:14px 16px;flex:1;margin-bottom:12px;border:1.5px solid var(--sky-light);box-shadow:0 2px 10px rgba(44,74,124,.06);}
+  .step-title{font-size:14px;font-weight:900;color:var(--navy);margin-bottom:4px;}
+  .step-desc{font-size:12px;color:#6B8CB0;line-height:1.6;}
+  .step-note{font-size:11px;color:var(--pink);font-weight:700;margin-top:4px;}
+
+  /* RULES */
+  .rules-section{padding:24px 20px 0;}
+  .rules-card{background:rgba(255,255,255,.7);border-radius:16px;padding:18px 20px;border:1.5px solid var(--sky-light);}
+  .rules-title{font-size:14px;font-weight:900;color:var(--navy);margin-bottom:10px;}
+  .rules-list{list-style:none;}
+  .rules-list li{font-size:12px;color:#6B8CB0;line-height:1.7;padding-left:14px;position:relative;}
+  .rules-list li::before{content:'•';position:absolute;left:0;color:var(--sky-dark);font-weight:700;}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:#fff;border-radius:28px;padding:32px 24px;text-align:center;max-width:320px;width:100%;animation:modalPop .3s ease-out both;}
+  @keyframes modalPop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-emoji{font-size:56px;margin-bottom:12px;}
+  .modal-title{font-size:22px;font-weight:900;color:var(--navy);margin-bottom:8px;}
+  .modal-desc{font-size:14px;color:#6B8CB0;line-height:1.6;margin-bottom:24px;}
+  .modal-cta{display:block;padding:16px;background:linear-gradient(135deg,#2C7BE5,#4ECDC4);color:#fff;font-size:17px;font-weight:900;font-family:'Noto Sans TC',sans-serif;text-decoration:none;border-radius:14px;border:none;cursor:pointer;width:100%;letter-spacing:1px;}
+  .modal-close{display:block;margin-top:12px;font-size:13px;color:#AABDD0;cursor:pointer;background:none;border:none;font-family:'Noto Sans TC',sans-serif;width:100%;}
+</style>
+</head>
+<body>
+
+<div class="bg-stars">
+  <span class="star" style="top:5%;left:8%;animation-delay:0s">⭐</span>
+  <span class="star" style="top:8%;right:10%;animation-delay:.5s">✨</span>
+  <span class="star" style="top:18%;left:3%;animation-delay:1s;font-size:14px">⭐</span>
+  <span class="star" style="top:25%;right:5%;animation-delay:1.5s;font-size:14px">✨</span>
+  <span class="star" style="top:42%;left:5%;animation-delay:.3s;font-size:16px">⭐</span>
+  <span class="star" style="top:58%;right:6%;animation-delay:.8s">✨</span>
+  <span class="star" style="top:72%;left:7%;animation-delay:1.2s;font-size:12px">⭐</span>
+  <span class="star" style="top:82%;right:8%;animation-delay:.2s;font-size:12px">✨</span>
+</div>
+
+<div class="page-wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="site-logo-wrap">
+      <img src="logo.png" class="site-logo" alt="發票存摺">
+    </div>
+    <div class="badge-wrap"><span class="badge-text">發票存摺 加碼拉霸機</span></div>
+    <div class="hero-title">開獎加碼，拉出好運！</div>
+    <div class="date-badge">📅 活動期間：3/18 – 3/24</div>
+  </div>
+
+  <!-- SLOT MACHINE -->
+  <div class="slot-section">
+    <div class="slot-machine">
+      <div class="bonus-label">- B O N U S -</div>
+      <div class="slot-reels">
+        <div class="reel"><div class="reel-inner" id="reel0">❓</div></div>
+        <div class="reel"><div class="reel-inner" id="reel1">❓</div></div>
+        <div class="reel"><div class="reel-inner" id="reel2">❓</div></div>
+      </div>
+      <div class="slot-decos">
+        <div class="slot-dots">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-p"></span>
+          <span class="dot dot-p"></span>
+        </div>
+        <div class="slot-oval"></div>
+      </div>
+      <div class="result-banner" id="resultBanner">
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-desc" id="resultDesc"></div>
+      </div>
+    </div>
+
+    <div class="spin-wrap">
+      <button class="spin-btn" id="spinBtn" onclick="doSpin()">🎰 拉霸開獎！</button>
+      <div class="spin-hint" id="spinHint">點擊按鈕，看看你的好運！</div>
+    </div>
+  </div>
+
+  <!-- PHONE FORM（拉霸後才顯示） -->
+  <div class="form-section" id="formSection">
+    <div class="form-card">
+      <div class="form-title" id="formTitle">🎉 恭喜！請留下手機號碼保留資格</div>
+      <div class="form-desc">輸入手機號碼，下載 App 後憑同一號碼領取獎勵<br>⚠️ 號碼需與 App 任務頁一致</div>
+      <div class="phone-row">
+        <input type="tel" class="phone-input" id="phoneInput" placeholder="09XXXXXXXX" maxlength="10">
+        <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">保留資格</button>
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+      <div class="success-msg" id="successMsg">✅ 已成功登記！請下載 App 完成領獎</div>
+    </div>
+  </div>
+
+  <!-- PRIZES -->
+  <div class="prizes-section">
+    <div class="section-title">活動獎勵</div>
+    <div class="prize-card">
+      <div class="prize-icon-wrap">🏆</div>
+      <div class="prize-info">
+        <div class="prize-name">發票加碼券</div>
+        <div class="prize-desc">115年1-2月發票開獎，每中一張發票，App 加碼送 200 金幣，最高送 1,000 金幣</div>
+      </div>
+    </div>
+    <div class="prize-card">
+      <div class="prize-icon-wrap">🎁</div>
+      <div class="prize-info">
+        <div class="prize-name">開運補貼金</div>
+        <div class="prize-desc">115年1-2月發票開獎若無中獎，則可參與抽 5,000 金幣，共抽出 10 名</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps-section">
+    <div class="section-title">活動流程</div>
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">玩拉霸機抽獎</div>
+          <div class="step-desc">點擊「拉霸開獎！」按鈕抽出獎勵，輸入手機號碼保留領獎資格</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">下載 發票存摺 App</div>
+          <div class="step-desc">輸入手機號碼保留資格後，點擊彈出視窗的「立即下載 App」按鈕</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">App 中任務頁輸入中獎資訊</div>
+          <div class="step-desc">進入 App 任務頁，輸入與本頁相同的手機號碼及勾選中獎券內容</div>
+          <div class="step-note">⚠️ 號碼需一致，否則失去資格</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">3/25 開獎後進行獎勵核對</div>
+          <div class="step-desc">發票存摺將於 3/25 開獎後進行獎勵核對，中獎結果將於 4 月中公布於官方網站，4 月底入點</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="rules-section">
+    <div class="rules-card">
+      <div class="rules-title">📋 活動規則</div>
+      <ul class="rules-list">
+        <li>活動期間：2025 年 3 月 18 日 至 3 月 24 日</li>
+        <li>每位用戶（手機號碼）限登記一次，重複登記不予計入</li>
+        <li>手機號碼必須為台灣號碼（09 開頭，共 10 碼）</li>
+        <li>發票加碼券：每中獎一張發票，App 額外派發 $200 金幣，最多 1,000 金幣</li>
+        <li>開運補貼金：未中獎者隨機抽出 10 名，各獲 5,000 金幣</li>
+        <li>獲獎名單預計於 4 月中公布於發票存摺官方網站中獎名單，並於 4 月底入點</li>
+        <li>數量有限，送完為止</li>
+        <li>主辦單位保有最終修改、變更、活動解釋及取消本活動之權利</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-emoji">🎉</div>
+    <div class="modal-title">登記成功！</div>
+    <div class="modal-desc">您的手機號碼已登記。<br>請下載 App 並在任務頁輸入<b>相同手機號碼</b>完成領獎。</div>
+    <a href="#" class="modal-cta" id="modalCtaBtn">立即下載 App 🚀</a>
+    <button class="modal-close" onclick="closeModal()">稍後再說</button>
+  </div>
+</div>
+
+<script>
+  // ====== 設定區 ======
+  const DEEPLINK = 'https://invos.onelink.me/SGHp/g35z446s'; // App 任務頁 deeplink
+  const GAS_URL  = 'https://script.google.com/macros/s/AKfycbyn6PeVyFOoYTuD0F5mghEbn4EEk0q-hT1HjOPDfFB_1-2WUzYfM9XaXm3XSSROyvEUKA/exec'; // ← 替換為你的 Google Apps Script Web App URL
+
+  const SYMBOLS = ['🧾','💰','🌟','⭐','💎','🍀','🌈'];
+  const QUOTA   = { trophy: 500, gift: 49500 }; // 各獎項總數上限
+
+  let hasSpun    = false;
+  let spinResult = 'none'; // 'trophy' | 'gift' | 'none'
+
+  // ====== 向 GAS 查詢剩餘配額 ======
+  async function fetchQuota() {
+    try {
+      const res  = await fetch(GAS_URL + '?action=quota');
+      const data = await res.json();
+      if (data.status === 'success') {
+        return { trophy: data.trophy, gift: data.gift };
+      }
+    } catch(e) {
+      // 查詢失敗時假設配額充足，避免阻礙用戶操作
+    }
+    return { trophy: QUOTA.trophy, gift: QUOTA.gift };
+  }
+
+  // ====== 取三個不同符號（無中獎用） ======
+  function getThreeDifferentSymbols() {
+    const pool = [...SYMBOLS];
+    const result = [];
+    while (result.length < 3) {
+      const idx = Math.floor(Math.random() * pool.length);
+      result.push(pool.splice(idx, 1)[0]);
+    }
+    return result;
+  }
+
+  // ====== 拉霸機邏輯 ======
+  async function doSpin() {
+    if (hasSpun) return;
+    const btn = document.getElementById('spinBtn');
+    btn.disabled = true;
+    btn.textContent = '🎰 開獎中…';
+
+    const reels = ['reel0','reel1','reel2'].map(id => document.getElementById(id));
+    reels.forEach(r => { r.className = 'reel-inner spinning'; });
+
+    // 查詢剩餘配額
+    const quota = await fetchQuota();
+
+    // 決定結果：30% 發票加碼券、70% 開運補貼金，配額用完則無中獎
+    const rand = Math.random();
+    if (rand < 0.30) {
+      spinResult = quota.trophy > 0 ? 'trophy' : 'none';
+    } else {
+      spinResult = quota.gift > 0 ? 'gift' : 'none';
+    }
+
+    let finals;
+    if (spinResult === 'trophy') {
+      finals = ['🏆', '🏆', '🏆'];
+    } else if (spinResult === 'gift') {
+      finals = ['🎁', '🎁', '🎁'];
+    } else {
+      finals = getThreeDifferentSymbols(); // 3 個不同符號
+    }
+
+    reels.forEach((r, i) => {
+      setTimeout(() => {
+        r.textContent = finals[i];
+        r.className = 'reel-inner stopping';
+        if (i === 2) setTimeout(() => showResult(spinResult), 380);
+      }, 700 + i * 420);
+    });
+  }
+
+  function showResult(result) {
+    hasSpun = true;
+    const banner = document.getElementById('resultBanner');
+    const rTitle = document.getElementById('resultTitle');
+    const rDesc  = document.getElementById('resultDesc');
+    const fTitle = document.getElementById('formTitle');
+
+    banner.style.display = 'block';
+    if (result === 'trophy') {
+      banner.className = 'result-banner win';
+      rTitle.textContent = '🏆 恭喜！發票加碼券 GET！';
+      rDesc.textContent  = '中獎再領最多 1,000 金幣，請留下手機號碼保留資格 👇';
+      fTitle.textContent = '🏆 恭喜中獎！請留下手機號碼保留資格';
+    } else if (result === 'gift') {
+      banner.className = 'result-banner win';
+      rTitle.textContent = '🎁 恭喜！開運補貼金 GET！';
+      rDesc.textContent  = '恭喜獲得開運補貼金，請留下手機號碼保留資格 👇';
+      fTitle.textContent = '🎁 恭喜中獎！請留下手機號碼保留資格';
+    } else {
+      banner.className = 'result-banner lose';
+      rTitle.textContent = '😢 這次沒中獎…';
+      rDesc.textContent  = '別灰心！下載 App 掃發票，下期再試試好運！';
+      fTitle.textContent = '📱 下載 App 掃發票迎好運';
+    }
+
+    document.getElementById('spinHint').textContent = '🎊 已抽獎！請填寫手機號碼保留資格';
+
+    const formSection = document.getElementById('formSection');
+    setTimeout(() => {
+      formSection.style.display = 'block';
+      formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 450);
+  }
+
+  // ====== 頻率限制 ======
+  function checkRate() {
+    try {
+      const raw = sessionStorage.getItem('rl');
+      const now = Date.now();
+      const d = raw ? JSON.parse(raw) : { c: 0, t: now };
+      if (now - d.t > 3600000) { sessionStorage.setItem('rl', JSON.stringify({c:1,t:now})); return true; }
+      if (d.c >= 3) return false;
+      sessionStorage.setItem('rl', JSON.stringify({c: d.c+1, t: d.t}));
+      return true;
+    } catch(e) { return true; }
+  }
+
+  function getSubs() { try { return JSON.parse(sessionStorage.getItem('subs')||'[]'); } catch(e) { return []; } }
+  function addSub(p) { const a=getSubs(); a.push(p); sessionStorage.setItem('subs',JSON.stringify(a)); }
+
+  // ====== 表單提交（fetch + no-cors） ======
+  async function handleSubmit() {
+    const phone = document.getElementById('phoneInput').value.trim();
+    const errEl = document.getElementById('errorMsg');
+    errEl.style.display = 'none';
+
+    if (!/^09\d{8}$/.test(phone)) {
+      errEl.textContent = '請輸入正確的台灣手機號碼（09 開頭，共 10 碼）';
+      errEl.style.display = 'block'; return;
+    }
+    if (getSubs().includes(phone)) {
+      errEl.textContent = '此號碼已登記，每組號碼限登記一次';
+      errEl.style.display = 'block'; return;
+    }
+    if (!checkRate()) {
+      errEl.textContent = '操作過於頻繁，請稍後再試';
+      errEl.style.display = 'block'; return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '登記中…';
+
+    // 依據 spinResult 記錄對應獎項
+    const winResult = spinResult === 'trophy' ? '加碼券' : spinResult === 'gift' ? '補貼金' : '無中獎';
+    const timestamp = new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' });
+
+    try {
+      const params = new URLSearchParams({ phone, result: winResult, timestamp });
+      await fetch(GAS_URL + '?' + params.toString(), { mode: 'no-cors' });
+      addSub(phone);
+
+      btn.textContent = '保留資格';
+      btn.disabled = false;
+      document.getElementById('successMsg').style.display = 'block';
+      document.getElementById('modalCtaBtn').href = DEEPLINK;
+      document.getElementById('modalOverlay').classList.add('show');
+
+    } catch(e) {
+      console.warn('資料提交可能失敗:', e);
+      addSub(phone);
+
+      btn.textContent = '保留資格';
+      btn.disabled = false;
+      document.getElementById('successMsg').style.display = 'block';
+      document.getElementById('modalCtaBtn').href = DEEPLINK;
+      document.getElementById('modalOverlay').classList.add('show');
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  document.getElementById('phoneInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSubmit();
+  });
+</script>
+</body>
+</html>
